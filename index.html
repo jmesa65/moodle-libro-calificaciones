@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<!--
+  De Moodle al libro de calificaciones
+  Autoría: [Joaquín Mesa, 2026]. Elaborado con IA, nivel 4 del MIAE (Juan José de Haro): el autor ha dirigido, revisado y probado el código. Consulte https://jjdeharo.github.io/miae/v2.1/es/#nivel-4
+  Este programa es software libre: puede redistribuirlo y/o modificarlo bajo los términos de la Licencia Pública General de GNU Affero, versión 3, publicada por la Free Software Foundation.
+  Se distribuye SIN NINGUNA GARANTÍA. Consulte https://www.gnu.org/licenses/agpl-3.0.html
+  Incluye la biblioteca SheetJS Community Edition (Apache License 2.0), que debe conservar su aviso de licencia.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>De Moodle al libro de calificaciones</title>
+<style>
+:root{--bg:#f6f1e7;--card:#fffdf8;--ink:#23302e;--mut:#667571;--acc:#0f766e;--acc2:#115e59;--sand:#e8dfcc;--ok:#166534;--warn:#a16207;--err:#b91c1c;--line:#e4dcc9;--hl:#c2410c}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+.ic{width:1.5rem;height:1.5rem;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header{background:var(--acc2);color:#fff;padding:1.8rem 1rem 3.2rem;text-align:center;border-bottom:6px solid var(--hl)}
+header h1{margin:0 0 .4rem;font:700 1.9rem Georgia,"Times New Roman",serif;letter-spacing:.2px}
+header p{margin:0 auto;max-width:760px;opacity:.92}
+main{max-width:1120px;margin:-1.8rem auto 2rem;padding:0 1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1.2rem 1.5rem;margin-bottom:1rem;box-shadow:0 2px 8px rgba(60,50,20,.08)}
+.card h2{margin:0 0 .8rem;font:700 1.15rem Georgia,serif;display:flex;align-items:center;gap:.6rem;color:var(--acc2)}
+.n{background:var(--hl);color:#fff;border-radius:6px;width:1.7rem;height:1.7rem;display:inline-flex;align-items:center;justify-content:center;font:700 .95rem system-ui}
+.aviso{background:#fef2f2;border:2px solid var(--err);border-left-width:8px}
+.aviso h2{color:var(--err)}
+.aviso p{margin:.35rem 0}
+.aviso ul{margin:.4rem 0 0;padding-left:1.2rem}
+.req{background:#fbf6ea;border-left:5px solid var(--hl)}
+.req ul{margin:.3rem 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,1fr);gap:.4rem 1.6rem}
+.req li{display:flex;gap:.7rem;padding:.45rem 0;border-top:1px dashed var(--line)}
+.req li .ic{color:var(--hl);margin-top:.15rem}
+.req .sub{font:700 1rem Georgia,serif;color:var(--acc2);margin:1rem 0 .2rem}
+.req code{background:var(--sand);padding:.05rem .35rem;border-radius:4px;font-size:.9em}
+@media(max-width:760px){.req ul{grid-template-columns:1fr}}
+.drop{display:flex;flex-direction:column;align-items:center;gap:.25rem;border:2px dashed #c9bd9f;border-radius:10px;padding:1.2rem;text-align:center;color:var(--mut);cursor:pointer;transition:.15s;height:100%}
+.drop .ic{width:2rem;height:2rem;color:var(--acc)}
+.drop b{color:var(--ink)}
+.drop:hover,.drop.over{border-color:var(--acc);background:#ecf6f4}
+.drop.ok{border-style:solid;border-color:var(--ok);background:#effaf1;color:var(--ok)}
+.drop input{display:none}
+.row{display:flex;gap:1rem;flex-wrap:wrap}
+.row>div{flex:1;min-width:220px}
+label.f{display:block;font-size:.85rem;color:var(--mut);margin-bottom:.25rem}
+select,input[type=text],input[type=number]{width:100%;padding:.55rem .7rem;border:1px solid #cfc5ac;border-radius:6px;font:inherit;background:#fff}
+button{width:100%;padding:.9rem;border:0;border-radius:8px;font:600 1.05rem inherit;color:#fff;background:var(--acc);cursor:pointer}
+button:hover{background:var(--acc2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+#log{list-style:none;margin:0;padding:0;max-height:320px;overflow:auto;font-size:.92rem}
+#log li{padding:.35rem .5rem;border-bottom:1px solid var(--line);border-left:4px solid transparent}
+#log .ok{color:var(--ok);border-left-color:var(--ok)}#log .warn{color:var(--warn);border-left-color:var(--warn)}#log .err{color:var(--err);border-left-color:var(--err);font-weight:600}#log .info{color:var(--mut)}
+footer{max-width:1120px;margin:0 auto;color:var(--mut);font-size:.88rem;padding:0 1rem 2rem}
+footer h3{font:700 1rem Georgia,serif;color:var(--acc2);margin:.2rem 0}
+footer p{margin:.3rem 0}
+footer a{color:var(--acc2)}
+</style>
+</head>
+<body>
+<header>
+  <h1>De Moodle al libro de calificaciones</h1>
+  <p>Traslada las notas por criterio de evaluación de una hoja de cálculo exportada de Moodle a tu hoja libro de calificaciones y genera una <b>nueva hoja de cálculo</b> actualizada.</p>
+</header>
+<main>
+  <section class="card req">
+    <h2><svg class="ic" viewBox="0 0 24 24"><path d="M9 7h11M9 12h11M9 17h11M4.5 7h.01M4.5 12h.01M4.5 17h.01"/></svg> Antes de empezar</h2>
+    <p>La aplicación trabaja con <b>dos hojas de cálculo</b> (<code>.xlsx</code> u <code>.ods</code>). Tu archivo original no se modifica: se genera uno nuevo.</p>
+    <ul>
+      <li><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v11M7.5 9.5 12 14l4.5-4.5M4 15v4h16v-4"/></svg><div><b>Hoja de cálculo exportada de Moodle.</b> Debe tener las columnas <code>Nombre</code> y <code>Apellido(s)</code>. La <b>cabecera de la columna de cada criterio debe incluir su número</b> (1.1, 1.2, 9.3…) al comienzo, por ejemplo <code>Tarea:9.3. Elaborar…</code>.</div></li>
+      <li><svg class="ic" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 10h17M9.5 4.5v15"/></svg><div><b>Libro de calificaciones.</b> Es tu propia hoja de cálculo. Debe contener <b>al menos una pestaña cuyo nombre empiece por «CE»</b> (criterios de evaluación: «CE 1» para la 1.ª evaluación, «CE 2» para la 2.ª…).</div></li>
+      <li><svg class="ic" viewBox="0 0 24 24"><path d="M9 7h11M9 12h11M9 17h11M4.5 7h.01M4.5 12h.01M4.5 17h.01"/></svg><div><b>Alumnado en las pestañas CE.</b> En la columna A, bajo la cabecera de cada criterio, deben figurar nombre y apellidos, <b>escritos igual que en Moodle</b> (nombre, espacio, apellidos). Así se empareja a cada persona.</div></li>
+      <li><svg class="ic" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 10h17M9.5 4.5v15"/></svg><div><b>Cabecera de cada criterio en las pestañas CE.</b> Cada criterio ocupa un bloque de 5 columnas combinadas cuya cabecera contiene solo su número (<code>1.1</code>, <code>5.2</code>…). La nota se escribe en el primer hueco libre.</div></li>
+    </ul>
+    <h3 class="sub">Cómo funciona</h3>
+    <p>La aplicación lee cada criterio de la hoja exportada de Moodle, busca su bloque en la pestaña CE elegida y escribe la nota de cada alumno en el primer hueco vacío. Los guiones (-) de Moodle se convierten en 0.</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">1</span> Carga las dos hojas de cálculo</h2>
+    <div class="row">
+      <div><label class="drop" id="dz-m"><input type="file" id="fm" accept=".xlsx,.xls,.ods,.csv"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v11M7.5 9.5 12 14l4.5-4.5M4 15v4h16v-4"/></svg><b>Hoja de cálculo exportada de Moodle</b><small id="tm">.xlsx u .ods · arrastra aquí o haz clic</small></label></div>
+      <div><label class="drop" id="dz-l"><input type="file" id="fl" accept=".xlsx,.xls,.ods"><svg class="ic" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 10h17M9.5 4.5v15"/></svg><b>Libro de calificaciones</b><small id="tl">.xlsx u .ods · arrastra aquí o haz clic</small></label></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">2</span> Elige las opciones</h2>
+    <div class="row">
+      <div><label class="f" for="hoja">Pestaña CE del libro de calificaciones</label><select id="hoja"></select></div>
+      <div><label class="f" for="hueco">Hueco de nota (0 = automático)</label><input type="number" id="hueco" value="0" min="0" max="5"></div>
+      <div><label class="f" for="nombre">Nombre del nuevo libro de calificaciones</label><input type="text" id="nombre" value="libro de calificaciones_actualizado"></div>
+      <div><label class="f" for="formato">Formato de salida</label><select id="formato"><option value="auto">Igual que el libro cargado</option><option value="xlsx">.xlsx (Excel)</option><option value="ods">.ods (LibreOffice)</option></select></div>
+    </div>
+  </section>
+
+  <section class="card aviso" role="alert">
+    <h2><svg class="ic" viewBox="0 0 24 24"><path d="M12 3.5 5 6v5.5c0 4.2 2.8 7.4 7 9 4.2-1.600 7-4.800 7-9V6z"/><path d="M12 8.500v4M12 15.500h.01"/></svg> Datos protegidos: léelo antes de volcar</h2>
+    <p><b>Los nombres del alumnado y sus calificaciones son datos personales protegidos.</b> La normativa europea de protección de datos y el Reglamento de IA tratan con especial cautela los datos de evaluación del alumnado.</p>
+    <ul>
+      <li>Al pulsar el botón, <b>los nombres, apellidos y calificaciones no se envían ni se publican en ningún lugar</b>: los archivos se leen y el nuevo libro se guarda únicamente en tu dispositivo. La aplicación procesa todo en tu navegador y no los envía a ningún servidor. Si no hay copia local de SheetJS, el navegador descarga solo esa biblioteca; los datos del alumnado no salen de tu equipo.</li>
+      <li><b>No subas</b> hojas de cálculo con datos reales a GitHub, foros, correos ni servicios en la nube sin base legal y autorización de tu centro.</li>
+      <li>Para pruebas, compartir ejemplos o notificar errores, usa solo datos <b>ficticios o anonimizados</b>.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">3</span> Genera el libro actualizado</h2>
+    <button id="go">Volcar las notas y guardar el nuevo libro de calificaciones</button>
+  </section>
+
+  <section class="card">
+    <h2><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.3 2.4 2.4 4.6-5"/></svg> Informe</h2>
+    <ul id="log"><li class="info">Aún no se ha ejecutado nada.</li></ul>
+  </section>
+</main>
+<footer>
+  <h3>Recomendaciones y licencia</h3>
+  <p>Revisa siempre el resultado antes de sustituir tu libro original. En el archivo nuevo pueden perderse algunos estilos, sobre todo en formato .ods.</p>
+  <p>Software libre bajo licencia <a href="https://www.gnu.org/licenses/agpl-3.0.html">GNU AGPL v3</a>, sin garantía. Incluye <a href="https://sheetjs.com">SheetJS</a> (Apache 2.0).</p>
+</footer>
+
+<script src="xlsx.full.min.js"></script>
+<script>
+if (typeof XLSX === "undefined") {
+  document.write('<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"><\/script>');
+}
+</script>
+<script>
+const $ = id => document.getElementById(id);
+const log = (t, cls = "info") => { const li = document.createElement("li"); li.className = cls; li.textContent = t; $("log").appendChild(li); };
+const limpiar = () => $("log").innerHTML = "";
+if (typeof XLSX === "undefined") log("No se ha cargado la librería SheetJS. Guarda xlsx.full.min.js junto a este HTML o conéctate a internet.", "err");
+
+const norm = s => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+const A = c => XLSX.utils.encode_cell(c);
+let wbL = null, fileM = null, nombreLibro = "";
+const leer = async f => XLSX.read(await f.arrayBuffer(), {cellFormula: true, cellStyles: true, cellNF: true});
+
+function zona(dz, input, etiqueta, alCargar) {
+  const marcar = f => { if (!f) return; $(etiqueta).textContent = "Cargado: " + f.name; $(dz).classList.add("ok"); alCargar(f); };
+  $(input).addEventListener("change", e => marcar(e.target.files[0]));
+  const z = $(dz);
+  ["dragenter", "dragover"].forEach(ev => z.addEventListener(ev, e => { e.preventDefault(); z.classList.add("over"); }));
+  ["dragleave", "drop"].forEach(ev => z.addEventListener(ev, e => { e.preventDefault(); z.classList.remove("over"); }));
+  z.addEventListener("drop", e => { const f = e.dataTransfer.files[0]; if (f) { $(input).files = e.dataTransfer.files; marcar(f); } });
+}
+zona("dz-m", "fm", "tm", f => { fileM = f; });
+zona("dz-l", "fl", "tl", async f => {
+  try {
+    wbL = await leer(f); nombreLibro = f.name;
+    const hojas = wbL.SheetNames.filter(n => /^CE/i.test(n));
+    $("hoja").innerHTML = hojas.map(n => `<option>${n}</option>`).join("");
+    limpiar(); log("Hoja libro de calificaciones cargada. Pestañas CE: " + (hojas.join(", ") || "ninguna"), hojas.length ? "ok" : "warn");
+  } catch (err) { log("Error al leer la hoja libro de calificaciones: " + err.message, "err"); }
+});
+
+function leerMoodle(wb) {
+  const filas = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {defval: ""});
+  const alumnos = new Map();
+  for (const f of filas) {
+    const notas = {};
+    for (const k in f) {
+      const m = k.match(/^(?:[^:]*:)?\s*(\d{1,2}\.\d{1,2})(?!\d)/);
+      if (!m) continue;
+      const v = String(f[k]).trim().replace(",", ".");
+      notas[m[1]] = (v === "" || v === "-" || isNaN(v)) ? 0 : Number(v);
+    }
+    alumnos.set(norm(f["Nombre"] + " " + f["Apellido(s)"]), notas);
+  }
+  return alumnos;
+}
+
+function bloques(ws, alumnos) {
+  const res = {};
+  for (const m of ws["!merges"] || []) {
+    if (m.s.r !== m.e.r || m.e.c - m.s.c !== 4) continue;
+    const cab = ws[A(m.s)];
+    if (!cab) continue;
+    const id = String(cab.w ?? cab.v).trim();
+    if (!/^\d+\.\d+$/.test(id)) continue;
+    const filas = [];
+    for (let r = m.s.r + 1; ; r++) {
+      const c = ws[A({r, c: 0})];
+      const nombre = c ? String(c.v ?? "").trim() : "";
+      if (!nombre) break;
+      filas.push({r, clave: norm(nombre), nombre});
+    }
+    if (!filas.some(f => alumnos.has(f.clave))) continue;
+    (res[id] ??= []).push({c0: m.s.c, filas});
+  }
+  return res;
+}
+
+async function guardar(wb) {
+  let ext = $("formato").value;
+  if (ext === "auto") ext = /\.ods$/i.test(nombreLibro) ? "ods" : "xlsx";
+  let nombre = ($("nombre").value.trim() || "calificaciones_actualizado").replace(/\.(xlsx|ods|xls)$/i, "") + "." + ext;
+  const tipo = ext === "ods" ? "application/vnd.oasis.opendocument.spreadsheet"
+                             : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+  const datos = XLSX.write(wb, {bookType: ext, type: "array", cellStyles: true});
+  const blob = new Blob([datos], {type: tipo});
+  if (window.showSaveFilePicker) {
+    try {
+      const h = await window.showSaveFilePicker({suggestedName: nombre, types: [{description: ext === "ods" ? "LibreOffice Calc" : "Excel", accept: {[tipo]: ["." + ext]}}]});
+      const w = await h.createWritable(); await w.write(blob); await w.close();
+      return log("Hoja libro de calificaciones guardada: " + h.name, "ok");
+    } catch (e) { if (e.name === "AbortError") return log("Guardado cancelado.", "warn"); }
+  }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = nombre; a.click();
+  log("Hoja libro de calificaciones descargada como " + nombre, "ok");
+}
+
+$("go").addEventListener("click", async () => {
+  limpiar();
+  try {
+    if (!fileM) return log("Falta la hoja de cálculo exportada de Moodle.", "err");
+    if (!wbL) return log("Falta la hoja libro de calificaciones.", "err");
+    if (!$("hoja").value) return log("No hay pestaña destino en la hoja libro de calificaciones (deben llamarse «CE…»).", "err");
+    const alumnos = leerMoodle(await leer(fileM));
+    const ws = wbL.Sheets[$("hoja").value];
+    const bl = bloques(ws, alumnos);
+    if (!Object.keys(bl).length) { log("Ningún alumno de la hoja exportada de Moodle coincide con la pestaña elegida de la hoja libro de calificaciones. Revisa que ambas correspondan al mismo grupo.", "err"); return; }
+    const forzado = Number($("hueco").value);
+    const criterios = new Set([...alumnos.values()].flatMap(n => Object.keys(n)));
+    if (!criterios.size) { log("En la hoja exportada de Moodle no hay ninguna columna cuya cabecera empiece por el número de un criterio (1.1, 5.2, 9.3…).", "err"); return; }
+    log(`Alumnado en la hoja exportada de Moodle: ${alumnos.size}. Criterios: ${[...criterios].join(", ")}`);
+
+    for (const id of criterios) {
+      if (!bl[id]) { log(`Criterio ${id}: no hay bloque para él en la pestaña ${$("hoja").value} de la hoja libro de calificaciones`, "warn"); continue; }
+      for (const b of bl[id]) {
+        let k = forzado - 1;
+        if (forzado === 0) {
+          k = [0, 1, 2, 3, 4].find(j => b.filas.every(f => { const c = ws[A({r: f.r, c: b.c0 + j})]; return !c || c.v === "" || c.v == null; }));
+          if (k === undefined) { log(`Criterio ${id}: los 5 huecos del bloque ya están ocupados`, "warn"); continue; }
+        }
+        for (const f of b.filas) {
+          const n = alumnos.get(f.clave);
+          if (!n || !(id in n)) continue;
+          const dir = A({r: f.r, c: b.c0 + k});
+          if (ws[dir] && ws[dir].v !== "" && ws[dir].v != null) log(`${dir} ya tenía ${ws[dir].v}; se sobrescribe`, "warn");
+          ws[dir] = {t: "n", v: n[id]};
+        }
+        log(`Criterio ${id} volcado en el hueco ${k + 1}`, "ok");
+      }
+    }
+    const enLibro = new Map();
+    Object.values(bl).flat().forEach(b => b.filas.forEach(f => enLibro.set(f.clave, f.nombre)));
+    const sinMoodle = [...enLibro].filter(([k]) => !alumnos.has(k));
+    sinMoodle.forEach(([, n]) => log(`Está en la hoja libro de calificaciones pero no en la hoja exportada de Moodle: ${n}`, "warn"));
+    const ajenos = [...alumnos.keys()].filter(k => !enLibro.has(k)).length;
+    if (ajenos) log(`${ajenos} alumnos de la hoja exportada de Moodle no están en esta hoja libro de calificaciones (se ignoran).`, "info");
+    if (!sinMoodle.length) log("Todo el alumnado de la hoja libro de calificaciones aparece en la hoja exportada de Moodle.", "ok");
+    await guardar(wbL);
+  } catch (err) { log("Error: " + err.message, "err"); }
+});
+</script>
+</body>
+</html>
+

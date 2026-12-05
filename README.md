@@ -1,2 +1,55 @@
-# moodle-libro-calificaciones
-Aplicación web local (HTML+JS) que traslada las calificaciones por criterio de una hoja exportada de Moodle a un libro de calificaciones. AGPL v3.
+# De Moodle al libro de calificaciones
+
+Aplicación web local (un único archivo HTML + JavaScript) que traslada las calificaciones por criterio de evaluación desde una **hoja de cálculo exportada de Moodle** a las pestañas «CE» de tu **libro de calificaciones**, y genera una **nueva hoja de cálculo** actualizada (`.xlsx` u `.ods`). El archivo original no se modifica.
+
+## Protección de datos (leer antes de usar)
+
+Los nombres del alumnado y sus calificaciones son **datos personales protegidos**.
+
+- La aplicación procesa los archivos **únicamente en el navegador**: no los envía a ningún servidor.
+- Si no existe una copia local de `xlsx.full.min.js`, el navegador descarga solo esa biblioteca desde la CDN de SheetJS; los datos del alumnado no salen del equipo.
+- **No subas hojas de cálculo con datos reales a este repositorio**, a foros, al correo ni a servicios en la nube sin autorización.
+- Para pruebas, ejemplos o informes de errores, usa solo datos **ficticios o anonimizados**.
+
+## Requisitos de las dos hojas de cálculo
+
+1. **Hoja exportada de Moodle** (`.xlsx`, `.ods` o `.csv`):
+   - Columnas `Nombre` y `Apellido(s)`.
+   - Una columna por criterio. La cabecera debe **empezar por el número del criterio** (1.1, 1.2, 9.3…),
+     tras el tipo de actividad si lo hay. Ejemplo: `Tarea:9.3. Elaborar…`.
+   - Los guiones (-) se convierten en 0.
+2. **Libro de calificaciones** (`.xlsx` u `.ods`):
+   - Al menos una pestaña cuyo nombre empiece por **«CE»** («CE 1», «CE 2»…).
+   - En la columna A, bajo cada cabecera de criterio, el nombre y los apellidos del alumnado, **escritos igual que en Moodle** (nombre, espacio, apellidos). Se ignoran tildes y mayúsculas.
+   - Cada criterio ocupa un **bloque de 5 columnas combinadas** cuya cabecera contiene solo su número (`1.1`, `5.2`…).
+     La nota se escribe en el primer hueco libre del bloque (o en el que elijas).
+
+## Uso
+
+**Opción A. En línea (GitHub Pages)**
+1. Abre la dirección: https://jmesa65.github.io/moodle-libro-calificaciones/
+2. Carga la hoja exportada de Moodle y el libro de calificaciones.
+3. Elige la pestaña CE, el hueco de nota, el nombre y el formato de salida.
+4. Pulsa «Volcar las notas…» y revisa el informe.
+
+**Opción B. Sin conexión**
+1. Descarga `index.html` y `xlsx.full.min.js` en la misma carpeta.
+2. Abre `index.html` en el navegador y sigue los pasos 2 a 4 anteriores.
+
+## Informe de avisos
+
+- Alumnado que está en el libro pero no en la hoja de Moodle (probable diferencia de escritura).
+- Número de alumnos de Moodle que no pertenecen al libro (se ignoran; útil si exportas todos los grupos a la vez).
+- Criterios sin bloque en la pestaña elegida, bloques completos y celdas sobrescritas.
+
+## Limitaciones
+
+- Estructura del libro fija (bloques de 5 columnas combinadas con cabecera numérica).
+- En el archivo nuevo pueden perderse estilos, sobre todo en `.ods`. Revisa siempre el resultado antes de sustituir el original.
+
+## Licencia
+
+Software libre bajo licencia [GNU AGPL v3](https://www.gnu.org/licenses/agpl-3.0.html), sin garantía.
+Incluye o enlaza [SheetJS Community Edition](https://sheetjs.com) (Apache License 2.0).
+Autoría: Joaquín Mesa, 2026. Elaborado con IA, nivel 4 del MIAE (Juan José de Haro): el autor ha dirigido, revisado y probado el código. Consulte https://jjdeharo.github.io/miae/v2.1/es/#nivel-4
+
