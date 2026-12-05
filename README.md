@@ -36,6 +36,8 @@ Los nombres del alumnado y sus calificaciones son **datos personales protegidos*
 1. Descarga `index.html` y `xlsx.full.min.js` en la misma carpeta.
 2. Abre `index.html` en el navegador y sigue los pasos 2 a 4 anteriores.
 
+   Para usarla sin conexión a internet, descarga [SheetJS](https://sheetjs.com) (`xlsx.full.min.js`) y colócalo junto a `index.html`.
+
 ## Informe de avisos
 
 - Alumnado que está en el libro pero no en la hoja de Moodle (probable diferencia de escritura).
