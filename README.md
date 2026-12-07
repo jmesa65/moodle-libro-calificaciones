@@ -22,7 +22,7 @@ Los nombres del alumnado y sus calificaciones son **datos personales protegidos*
    - Al menos una pestaña cuyo nombre empiece por **«CE»** («CE 1», «CE 2»…).
    - En la columna A, bajo cada cabecera de criterio, el nombre y los apellidos del alumnado, **escritos igual que en Moodle** (nombre, espacio, apellidos). Se ignoran tildes y mayúsculas.
    - Cada criterio ocupa un **bloque de 5 columnas combinadas** cuya cabecera contiene solo su número (`1.1`, `5.2`…).
-   - - La nota se escribe, por defecto, en el primer hueco libre del bloque. Con la opción «Hueco de nota» puedes forzar una columna concreta (1 a 5); en ese caso, si la celda ya tenía una nota, se sobrescribe y el informe lo avisa.
+   - La nota se escribe, por defecto, en el primer hueco libre del bloque. Con la opción «Hueco de nota» puedes forzar una columna concreta (1 a 5); en ese caso, si la celda ya tenía una nota, se sobrescribe y el informe lo avisa.
 
 ## Uso
 
