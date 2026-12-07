@@ -31,7 +31,7 @@ Los nombres del alumnado y sus calificaciones son **datos personales protegidos*
 **Opción A. En línea (GitHub Pages)**
 1. Abre la dirección: https://jmesa65.github.io/moodle-libro-calificaciones/
 2. Carga la hoja exportada de Moodle y el libro de calificaciones.
-3. Elige la pestaña CE, el hueco de nota, el nombre y el formato de salida.
+3. Elige la pestaña CE, el hueco de nota (de 1 a 5), el nombre del archivo de salida y el formato de salida (. ods o .xlsx). 
 4. Pulsa «Volcar las notas…» y revisa el informe.
 
 **Opción B. Sin conexión a internet**
