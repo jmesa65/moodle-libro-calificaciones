@@ -66,10 +66,10 @@ footer a{color:var(--acc2)}
     <h2><svg class="ic" viewBox="0 0 24 24"><path d="M9 7h11M9 12h11M9 17h11M4.5 7h.01M4.5 12h.01M4.5 17h.01"/></svg> Antes de empezar</h2>
     <p>La aplicación trabaja con <b>dos hojas de cálculo</b> (<code>.xlsx</code> u <code>.ods</code>). Tu archivo original no se modifica: se genera uno nuevo.</p>
     <ul>
-      <li><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v11M7.5 9.5 12 14l4.5-4.5M4 15v4h16v-4"/></svg><div><b>Hoja de cálculo exportada de Moodle.</b> Debe tener las columnas <code>Nombre</code> y <code>Apellido(s)</code>. La <b>cabecera de la columna de cada criterio debe incluir su número</b> (1.1, 1.2, 9.3…) al comienzo, por ejemplo <code>Tarea:9.3. Elaborar…</code>.</div></li>
+      <li><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v11M7.5 9.5 12 14l4.5-4.5M4 15v4h16v-4"/></svg><div><b>Hoja de cálculo exportada de Moodle.</b> Debe tener las columnas <code>Nombre</code> y <code>Apellido(s)</code>. La <b>cabecera de la columna de cada criterio debe contener su número</b> (1.1, 1.2, 12.3…), en cualquier posición, por ejemplo <code>Tarea:9.3. Elaborar…</code> o <code>Cuestionario:1ª EVA. 8.1. Novela…</code>.</div></li>
       <li><svg class="ic" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 10h17M9.5 4.5v15"/></svg><div><b>Libro de calificaciones.</b> Es tu propia hoja de cálculo. Debe contener <b>al menos una pestaña cuyo nombre empiece por «CE»</b> (criterios de evaluación: «CE 1» para la 1.ª evaluación, «CE 2» para la 2.ª…).</div></li>
       <li><svg class="ic" viewBox="0 0 24 24"><path d="M9 7h11M9 12h11M9 17h11M4.5 7h.01M4.5 12h.01M4.5 17h.01"/></svg><div><b>Alumnado en las pestañas CE.</b> En la columna A, bajo la cabecera de cada criterio, deben figurar nombre y apellidos, <b>escritos igual que en Moodle</b> (nombre, espacio, apellidos). Así se empareja a cada persona.</div></li>
-      <li><svg class="ic" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 10h17M9.5 4.5v15"/></svg><div><b>Cabecera de cada criterio en las pestañas CE.</b> Cada criterio ocupa un bloque de 5 columnas combinadas cuya cabecera contiene solo su número (<code>1.1</code>, <code>5.2</code>…). La nota se escribe en el primer hueco libre.</div></li>
+      <li><svg class="ic" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 10h17M9.5 4.5v15"/></svg><div><b>Cabecera de cada criterio en las pestañas CE.</b> Cada criterio ocupa un bloque de 5 columnas combinadas cuya cabecera contiene solo su número (<code>1.1</code>, <code>5.2</code>, <code>10.2</code> …). La nota se escribe en el primer hueco libre.</div></li>
     </ul>
     <h3 class="sub">Cómo funciona</h3>
     <p>La aplicación lee cada criterio de la hoja exportada de Moodle, busca su bloque en la pestaña CE elegida y escribe la nota de cada alumno en el primer hueco vacío. Los guiones (-) de Moodle se convierten en 0.</p>
@@ -160,7 +160,7 @@ function leerMoodle(wb) {
   for (const f of filas) {
     const notas = {};
     for (const k in f) {
-      const m = k.match(/^(?:[^:]*:)?\s*(\d{1,2}\.\d{1,2})(?!\d)/);
+      const m = k.match(/(?:^|[^\d.,])(\d{1,2}\.\d)(?!\d)/);
       if (!m) continue;
       const v = String(f[k]).trim().replace(",", ".");
       notas[m[1]] = (v === "" || v === "-" || isNaN(v)) ? 0 : Number(v);
@@ -177,7 +177,7 @@ function bloques(ws, alumnos) {
     const cab = ws[A(m.s)];
     if (!cab) continue;
     const id = String(cab.w ?? cab.v).trim();
-    if (!/^\d+\.\d+$/.test(id)) continue;
+    if (!/^\d{1,2}\.\d$/.test(id)) continue;
     const filas = [];
     for (let r = m.s.r + 1; ; r++) {
       const c = ws[A({r, c: 0})];
@@ -223,7 +223,7 @@ $("go").addEventListener("click", async () => {
     if (!Object.keys(bl).length) { log("Ningún alumno de la hoja exportada de Moodle coincide con la pestaña elegida de la hoja libro de calificaciones. Revisa que ambas correspondan al mismo grupo.", "err"); return; }
     const forzado = Number($("hueco").value);
     const criterios = new Set([...alumnos.values()].flatMap(n => Object.keys(n)));
-    if (!criterios.size) { log("En la hoja exportada de Moodle no hay ninguna columna cuya cabecera empiece por el número de un criterio (1.1, 5.2, 9.3…).", "err"); return; }
+    if (!criterios.size) { log("En la hoja exportada de Moodle no hay ninguna columna cuya cabecera contenga el número de un criterio (1.1, 5.2, 12.3…).", "err"); return; }
     log(`Alumnado en la hoja exportada de Moodle: ${alumnos.size}. Criterios: ${[...criterios].join(", ")}`);
 
     for (const id of criterios) {
@@ -257,4 +257,3 @@ $("go").addEventListener("click", async () => {
 </script>
 </body>
 </html>
-
