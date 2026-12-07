@@ -69,10 +69,10 @@ footer a{color:var(--acc2)}
       <li><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v11M7.5 9.5 12 14l4.5-4.5M4 15v4h16v-4"/></svg><div><b>Hoja de cálculo exportada de Moodle.</b> Debe tener las columnas <code>Nombre</code> y <code>Apellido(s)</code>. La <b>cabecera de la columna de cada criterio debe contener su número</b> (1.1, 1.2, 12.3…), en cualquier posición, por ejemplo <code>Tarea:9.3. Elaborar…</code> o <code>Cuestionario:1ª EVA. 8.1. Novela…</code>.</div></li>
       <li><svg class="ic" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 10h17M9.5 4.5v15"/></svg><div><b>Libro de calificaciones.</b> Es tu propia hoja de cálculo. Debe contener <b>al menos una pestaña cuyo nombre empiece por «CE»</b> (criterios de evaluación: «CE 1» para la 1.ª evaluación, «CE 2» para la 2.ª…).</div></li>
       <li><svg class="ic" viewBox="0 0 24 24"><path d="M9 7h11M9 12h11M9 17h11M4.5 7h.01M4.5 12h.01M4.5 17h.01"/></svg><div><b>Alumnado en las pestañas CE.</b> En la columna A, bajo la cabecera de cada criterio, deben figurar nombre y apellidos, <b>escritos igual que en Moodle</b> (nombre, espacio, apellidos). Así se empareja a cada persona.</div></li>
-      <li><svg class="ic" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 10h17M9.5 4.5v15"/></svg><div><b>Cabecera de cada criterio en las pestañas CE.</b> Cada criterio ocupa un bloque de 5 columnas combinadas cuya cabecera contiene solo su número (<code>1.1</code>, <code>5.2</code>, <code>10.2</code> …). La nota se escribe en el primer hueco libre.</div></li>
+      <li><svg class="ic" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 10h17M9.5 4.5v15"/></svg><div><b>Cabecera de cada criterio en las pestañas CE.</b> Cada criterio ocupa un bloque de 5 columnas combinadas cuya cabecera contiene solo su número (<code>1.1</code>, <code>5.2</code>, <code>10.2</code>…). La nota se escribe, por defecto, en el primer hueco libre; en el campo «Hueco de nota» puedes elegir otro (1 a 5).</div></li>
     </ul>
     <h3 class="sub">Cómo funciona</h3>
-    <p>La aplicación lee cada criterio de la hoja exportada de Moodle, busca su bloque en la pestaña CE elegida y escribe la nota de cada alumno en el primer hueco vacío. Los guiones (-) de Moodle se convierten en 0.</p>
+    <p>La aplicación lee cada criterio de la hoja exportada de Moodle, busca su bloque en la pestaña CE elegida y escribe la nota de cada alumno en el primer hueco libre del bloque (o en el hueco que se elija). Los guiones (-) de Moodle se convierten en 0.</p>
   </section>
 
   <section class="card">
@@ -234,14 +234,16 @@ $("go").addEventListener("click", async () => {
           k = [0, 1, 2, 3, 4].find(j => b.filas.every(f => { const c = ws[A({r: f.r, c: b.c0 + j})]; return !c || c.v === "" || c.v == null; }));
           if (k === undefined) { log(`Criterio ${id}: los 5 huecos del bloque ya están ocupados`, "warn"); continue; }
         }
+        let sobre = 0;
         for (const f of b.filas) {
           const n = alumnos.get(f.clave);
           if (!n || !(id in n)) continue;
           const dir = A({r: f.r, c: b.c0 + k});
-          if (ws[dir] && ws[dir].v !== "" && ws[dir].v != null) log(`${dir} ya tenía ${ws[dir].v}; se sobrescribe`, "warn");
+          if (ws[dir] && ws[dir].v !== "" && ws[dir].v != null) sobre++;
           ws[dir] = {t: "n", v: n[id]};
         }
         log(`Criterio ${id} volcado en el hueco ${k + 1}`, "ok");
+        if (sobre) log(`Criterio ${id}: se sobrescriben ${sobre} notas en el hueco ${k + 1}`, "warn");
       }
     }
     const enLibro = new Map();
