@@ -40,7 +40,7 @@ Los nombres del alumnado y sus calificaciones son **datos personales protegidos*
 
 - Alumnado que está en el libro, pero no en la hoja de Moodle (probable diferencia de escritura).
 - Número de alumnos de Moodle que no pertenecen al libro (se ignoran; útil si exportas todos los grupos a la vez).
-- Criterios sin bloque en la pestaña elegida, bloques completos y celdas sobrescritas.
+- Criterios sin bloque en la pestaña elegida, bloques completos y recuento de notas sobrescritas por criterio.
 
 ## Limitaciones
 
