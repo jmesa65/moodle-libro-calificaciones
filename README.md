@@ -1,6 +1,6 @@
 # De Moodle al libro de calificaciones
 
-Aplicación web local (un único archivo HTML + JavaScript) que traslada las calificaciones por criterio de evaluación desde una **hoja de cálculo exportada de Moodle** a las pestañas «CE» de tu **libro de calificaciones**, y genera una **nueva hoja de cálculo** actualizada (`.xlsx` u `.ods`). El archivo original no se modifica.
+Aplicación web local (un único archivo HTML + JavaScript) que traslada las calificaciones por criterio de evaluación desde una **hoja de cálculo exportada de Moodle** a las pestañas «CE» de tu **libro de calificaciones**, y genera una **nueva hoja de cálculo** actualizada (`.xlsx` u `.ods`). El **archivo original no se modifica**.
 
 ## Protección de datos (leer antes de usar)
 
