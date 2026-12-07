@@ -16,7 +16,7 @@ Los nombres del alumnado y sus calificaciones son **datos personales protegidos*
 1. **Hoja exportada de Moodle** (`.xlsx`, `.ods` o `.csv`):
    - Columnas `Nombre` y `Apellido(s)`.
    - Una columna por criterio. La cabecera debe **contener el número del criterio** (1.1, 1.2, 9.3, 10.2 …),
-     en cualquier posición de la cabecera. Ejemplo: `Tarea:9.3. Elaborar…` o `Cuestionario 1.ª EVA. 8.1 Novela…`.
+     en cualquier posición de la cabecera. Ejemplo: `Tarea:9.3. Elaborar…` o `Cuestionario: 1.ª EVA. 8.1 Novela…`.
    - Los guiones (-) se convierten en 0.
 2. **Libro de calificaciones** (`.xlsx` u `.ods`):
    - Al menos una pestaña cuyo nombre empiece por **«CE»** («CE 1», «CE 2»…).
