@@ -66,10 +66,10 @@ footer a{color:var(--acc2)}
     <h2><svg class="ic" viewBox="0 0 24 24"><path d="M9 7h11M9 12h11M9 17h11M4.5 7h.01M4.5 12h.01M4.5 17h.01"/></svg> Antes de empezar</h2>
     <p>La aplicación trabaja con <b>dos hojas de cálculo</b> (<code>.xlsx</code> u <code>.ods</code>). Tu archivo original no se modifica: se genera <b>una nueva hoja de cálculo</b>.</p>
     <ul>
-      <li><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v11M7.5 9.5 12 14l4.5-4.5M4 15v4h16v-4"/></svg><div><b>Hoja de cálculo exportada de Moodle.</b> Debe tener las columnas <code>Nombre</code> y <code>Apellido(s)</code>. La <b>cabecera de la columna de cada criterio debe contener su número</b> (<code>1.1.</code>, <code>5.2</code>,<code>10.1</code>…), en cualquier posición, por ejemplo <code>Tarea:9.3. Elaborar…</code> o <code>Cuestionario:1ª EVA. 8.1. Novela…</code>.</div></li>
+      <li><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v11M7.5 9.5 12 14l4.5-4.5M4 15v4h16v-4"/></svg><div><b>Hoja de cálculo exportada de Moodle.</b> Debe tener las columnas <code>Nombre</code> y <code>Apellido(s)</code>. La <b>cabecera de la columna de cada criterio debe contener su número</b> (<code>1.1</code>, <code>5.2</code>, <code>10.1</code>…), en cualquier posición, por ejemplo <code>Tarea:9.3. Elaborar…</code> o <code>Cuestionario:1ª EVA. 8.1. Novela…</code>. Si el código es una serie como <code>ACM4.2.5.5.</code>, se toman las dos últimas cifras (<code>5.5</code>).</div></li>
       <li><svg class="ic" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 10h17M9.5 4.5v15"/></svg><div><b>Libro de calificaciones.</b> Es tu propia hoja de cálculo. Debe contener <b>al menos una pestaña cuyo nombre empiece por «CE»</b> (criterios de evaluación: «CE 1» para la 1.ª evaluación, «CE 2» para la 2.ª…).</div></li>
-      <li><svg class="ic" viewBox="0 0 24 24"><path d="M9 7h11M9 12h11M9 17h11M4.5 7h.01M4.5 12h.01M4.5 17h.01"/></svg><div><b>Alumnado en las pestañas CE.</b> En la columna A, bajo la cabecera de cada criterio, deben figurar nombre y apellidos, <b>escritos igual que en Moodle</b> (nombre, espacio, apellidos). Así se empareja a cada persona.</div></li>
-      <li><svg class="ic" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 10h17M9.5 4.5v15"/></svg><div><b>Cabecera de cada criterio en las pestañas CE.</b> Cada criterio ocupa un bloque de 5 columnas combinadas cuya cabecera contiene solo su número (<code>1.1</code>, <code>5.2</code>, <code>10.2</code>…). La nota se escribe, por defecto, en el primer hueco libre; en el campo «Hueco de nota» puedes elegir otro (1 a 5).</div></li>
+      <li><svg class="ic" viewBox="0 0 24 24"><path d="M9 7h11M9 12h11M9 17h11M4.5 7h.01M4.5 12h.01M4.5 17h.01"/></svg><div><b>Alumnado en las pestañas CE.</b> En la columna A, bajo la cabecera de cada criterio, deben figurar nombre y apellidos, <b>escritos igual que en Moodle</b>. Sirven «Nombre Apellidos» o «Apellidos, Nombre», sin importar mayúsculas, tildes ni el orden. Así se empareja a cada persona.</div></li>
+      <li><svg class="ic" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 10h17M9.5 4.5v15"/></svg><div><b>Cabecera de cada criterio en las pestañas CE.</b> Cada criterio ocupa un bloque de <b>1 a 5 columnas</b> (combinadas si son varias) cuya cabecera termina en su número (<code>1.1</code>, <code>CE 5.2.</code>, <code>C.10.2.</code>…). El ancho del bloque se detecta automáticamente. La nota se escribe, por defecto, en el primer hueco libre (si el bloque es de una sola columna, siempre en ella y, si ya había datos, se sobrescriben); en el campo «Hueco de nota» puedes elegir otro (de 1 al ancho del bloque, con un máximo de 5).</div></li>
     </ul>
     <h3 class="sub">Cómo funciona</h3>
     <p>La aplicación lee cada criterio de la hoja exportada de Moodle, busca su bloque en la pestaña CE elegida y escribe la nota de cada alumno en el primer hueco libre del bloque (o en el hueco que se elija). Los guiones (-) de Moodle se convierten en 0.</p>
@@ -132,6 +132,16 @@ const limpiar = () => $("log").innerHTML = "";
 if (typeof XLSX === "undefined") log("No se ha cargado la librería SheetJS. Guarda xlsx.full.min.js junto a este HTML o conéctate a internet.", "err");
 
 const norm = s => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+const nombresM = new Map();
+const clave = s => norm(s).replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(Boolean).sort().join(" ");
+const critMoodle = t => {
+  const m = String(t).match(/(?:^|[^\d.,])(\d{1,2}(?:\.\d{1,2})*\.\d)(?!\d)/);
+  return m ? m[1].split(".").slice(-2).join(".") : null;
+};
+const critLibro = t => {
+  const m = String(t).trim().match(/(?:^|[^\d])(\d{1,2})\.(\d)\.?$/);
+  return m ? m[1] + "." + m[2] : null;
+};
 const A = c => XLSX.utils.encode_cell(c);
 let wbL = null, fileM = null, nombreLibro = "";
 const leer = async f => XLSX.read(await f.arrayBuffer(), {cellFormula: true, cellStyles: true, cellNF: true});
@@ -160,35 +170,91 @@ function leerMoodle(wb) {
   for (const f of filas) {
     const notas = {};
     for (const k in f) {
-      const m = k.match(/(?:^|[^\d.,])(\d{1,2}\.\d)(?!\d)/);
-      if (!m) continue;
+      const id = critMoodle(k);
+      if (!id) continue;
       const v = String(f[k]).trim().replace(",", ".");
-      notas[m[1]] = (v === "" || v === "-" || isNaN(v)) ? 0 : Number(v);
+      notas[id] = (v === "" || v === "-" || isNaN(v)) ? 0 : Number(v);
     }
-    alumnos.set(norm(f["Nombre"] + " " + f["Apellido(s)"]), notas);
+    const kM = clave(f["Nombre"] + " " + f["Apellido(s)"]);
+    nombresM.set(kM, (f["Nombre"] + " " + f["Apellido(s)"]).trim());
+    alumnos.set(kM, notas);
   }
   return alumnos;
 }
 
 function bloques(ws, alumnos) {
   const res = {};
-  for (const m of ws["!merges"] || []) {
-    if (m.s.r !== m.e.r || m.e.c - m.s.c !== 4) continue;
-    const cab = ws[A(m.s)];
-    if (!cab) continue;
-    const id = String(cab.w ?? cab.v).trim();
-    if (!/^\d{1,2}\.\d$/.test(id)) continue;
-    const filas = [];
-    for (let r = m.s.r + 1; ; r++) {
-      const c = ws[A({r, c: 0})];
-      const nombre = c ? String(c.v ?? "").trim() : "";
-      if (!nombre) break;
-      filas.push({r, clave: norm(nombre), nombre});
+  if (!ws["!ref"]) return res;
+  const anchos = new Map();
+  for (const m of ws["!merges"] || []) if (m.s.r === m.e.r) anchos.set(A(m.s), m.e.c - m.s.c + 1);
+  const rg = XLSX.utils.decode_range(ws["!ref"]);
+  for (let r = rg.s.r; r <= rg.e.r; r++) {
+    const a = ws[A({r, c: 0})];
+    if (a && alumnos.has(clave(a.v))) continue;
+    for (let c = rg.s.c; c <= rg.e.c; c++) {
+      const cab = ws[A({r, c})];
+      if (!cab) continue;
+      const id = critLibro(cab.w ?? cab.v);
+      if (!id) continue;
+      const filas = [];
+      for (let q = r + 1; ; q++) {
+        const x = ws[A({r: q, c: 0})];
+        const nombre = x ? String(x.v ?? "").trim() : "";
+        if (!nombre) break;
+        if (clave(nombre) === "nombre") continue;
+        filas.push({r: q, clave: clave(nombre), nombre});
+      }
+      if (!filas.some(f => alumnos.has(f.clave))) continue;
+      const ancho = Math.min(anchos.get(A({r, c})) || 1, 5);
+      (res[id] ??= []).push({c0: c, ancho, filas});
     }
-    if (!filas.some(f => alumnos.has(f.clave))) continue;
-    (res[id] ??= []).push({c0: m.s.c, filas});
   }
   return res;
+}
+
+const dist = (a, b) => {
+  const d = Array.from({length: a.length + 1}, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+  return d[a.length][b.length];
+};
+const compat = (a, b) => {
+  if (a === b) return true;
+  const [c, l] = a.length <= b.length ? [a, b] : [b, a];
+  if (l.startsWith(c)) return true;
+  if (c.length >= 2 && c[0] === l[0]) { let i = 0; for (const ch of l) if (ch === c[i]) i++; if (i === c.length) return true; }
+  return l.length >= 6 && l.length - c.length <= 1 && dist(c, l) <= 1;
+};
+function parecidos(ka, kb) {
+  const ta = ka.split(" "), tb = kb.split(" ");
+  const [p, q] = ta.length <= tb.length ? [ta, tb] : [tb, ta];
+  const libres = [...q]; let exactos = 0;
+  for (const t of p) {
+    let i = libres.findIndex(u => u === t);
+    if (i >= 0) exactos++; else i = libres.findIndex(u => compat(t, u));
+    if (i < 0) return false;
+    libres.splice(i, 1);
+  }
+  return exactos >= 2;
+}
+function emparejar(alumnos, bl) {
+  const libro = new Map();
+  Object.values(bl).flat().forEach(b => b.filas.forEach(f => libro.set(f.clave, f.nombre)));
+  const sinPar = [...libro.keys()].filter(k => !alumnos.has(k));
+  const sueltos = [...alumnos.keys()].filter(k => !libro.has(k));
+  const cambio = new Map(), tomados = new Set();
+  for (const k of sinPar) {
+    const cand = sueltos.filter(m => !tomados.has(m) && parecidos(k, m));
+    if (cand.length === 1) { cambio.set(k, cand[0]); tomados.add(cand[0]); log(`Emparejado por aproximación: «${libro.get(k)}» ≈ «${nombresM.get(cand[0])}». Revísalo.`, "info"); }
+  }
+  for (const k of sinPar) {
+    if (cambio.has(k)) continue;
+    const tk = k.split(" ");
+    const cand = sueltos.filter(m => !tomados.has(m) && m.split(" ").filter(t => tk.includes(t)).length >= 2);
+    if (cand.length) log(`«${libro.get(k)}» no coincide con nadie, pero se parece a: ${cand.map(m => "«" + nombresM.get(m) + "»").join("; ")}. Corrige el nombre en una de las hojas si es la misma persona.`, "warn");
+  }
+  if (cambio.size) Object.values(bl).flat().forEach(b => b.filas.forEach(f => { if (cambio.has(f.clave)) f.clave = cambio.get(f.clave); }));
 }
 
 async function guardar(wb) {
@@ -221,6 +287,7 @@ $("go").addEventListener("click", async () => {
     const ws = wbL.Sheets[$("hoja").value];
     const bl = bloques(ws, alumnos);
     if (!Object.keys(bl).length) { log("Ningún alumno de la hoja exportada de Moodle coincide con la pestaña elegida de la hoja libro de calificaciones. Revisa que ambas correspondan al mismo grupo.", "err"); return; }
+    emparejar(alumnos, bl);
     const forzado = Number($("hueco").value);
     const criterios = new Set([...alumnos.values()].flatMap(n => Object.keys(n)));
     if (!criterios.size) { log("En la hoja exportada de Moodle no hay ninguna columna cuya cabecera contenga el número de un criterio (1.1, 5.2, 12.3…).", "err"); return; }
@@ -229,15 +296,18 @@ $("go").addEventListener("click", async () => {
     for (const id of criterios) {
       if (!bl[id]) { log(`Criterio ${id}: no hay bloque para él en la pestaña ${$("hoja").value} de la hoja libro de calificaciones`, "warn"); continue; }
       for (const b of bl[id]) {
+        const objetivo = b.filas.filter(f => { const n = alumnos.get(f.clave); return n && id in n; });
+        if (!objetivo.length) continue;
         let k = forzado - 1;
-        if (forzado === 0) {
-          k = [0, 1, 2, 3, 4].find(j => b.filas.every(f => { const c = ws[A({r: f.r, c: b.c0 + j})]; return !c || c.v === "" || c.v == null; }));
-          if (k === undefined) { log(`Criterio ${id}: los 5 huecos del bloque ya están ocupados`, "warn"); continue; }
+        if (forzado > b.ancho) { log(`Criterio ${id}: el bloque solo tiene ${b.ancho} columna(s); no se puede usar el hueco ${forzado}`, "warn"); continue; }
+        if (forzado === 0 && b.ancho === 1) k = 0;
+        else if (forzado === 0) {
+          k = Array.from({length: b.ancho}, (_, j) => j).find(j => objetivo.every(f => { const c = ws[A({r: f.r, c: b.c0 + j})]; return !c || c.v === "" || c.v == null; }));
+          if (k === undefined) { log(`Criterio ${id}: los ${b.ancho} huecos del bloque ya están ocupados`, "warn"); continue; }
         }
         let sobre = 0;
-        for (const f of b.filas) {
+        for (const f of objetivo) {
           const n = alumnos.get(f.clave);
-          if (!n || !(id in n)) continue;
           const dir = A({r: f.r, c: b.c0 + k});
           if (ws[dir] && ws[dir].v !== "" && ws[dir].v != null) sobre++;
           ws[dir] = {t: "n", v: n[id]};
