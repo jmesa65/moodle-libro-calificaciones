@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "Si usas este software, cítalo como se indica."
+title: "Volcado de calificaciones por criterios de Moodle a un libro de calificaciones"
+type: software
+authors:
+  - family-names: "Mesa Sánchez"
+    given-names: "Joaquín"
+    orcid: "https://orcid.org/0009-0004-7836-3503"
+    affiliation: "Instituto Provincial de Educación Permanente (Andalucía)"
+license: AGPL-3.0-only
+repository-code: "https://github.com/jmesa65/moodle-libro-calificaciones"
+url: "https://jmesa65.github.io/moodle-libro-calificaciones/"
+version: "1.0.0"
+date-released: "2026-12-26"
+keywords:
+  - Moodle
+  - evaluación por criterios
+  - hoja de cálculo
