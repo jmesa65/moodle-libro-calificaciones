@@ -1,4 +1,5 @@
 # De Moodle al libro de calificaciones
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25662433.svg)](https://doi.org/10.5281/zenodo.25662433)
 
 Aplicación web local (un único archivo HTML + JavaScript) que traslada las calificaciones por criterio de evaluación desde una **hoja de cálculo exportada de Moodle (1)** a las pestañas «CE» de tu **libro de calificaciones (2)**, y genera una **nueva hoja de cálculo actualizada (3)** (`.xlsx` u `.ods`). El **archivo original no se modifica**.
 
