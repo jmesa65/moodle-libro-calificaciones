@@ -10,7 +10,8 @@ authors:
 license: AGPL-3.0-only
 repository-code: "https://github.com/jmesa65/moodle-libro-calificaciones"
 url: "https://jmesa65.github.io/moodle-libro-calificaciones/"
-version: "1.0.0"
+doi: 10.5281/zenodo.25662433
+version: "1.0.1"
 date-released: "2026-12-26"
 keywords:
   - Moodle
